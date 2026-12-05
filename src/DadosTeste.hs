@@ -1,4 +1,4 @@
--- | Pequeno conjunto de dados para demonstração e testes.
+-- | Conjunto de dados para demonstração e testes.
 module DadosTeste (armazemExemplo) where
 
 import Model
@@ -11,6 +11,8 @@ armazemExemplo = Armazem
       , Produto 3 "Caderno A4"       Papelaria  199  40 30 3
       , Produto 4 "Pen USB 64GB"     Eletronica 799   5 10 4
       , Produto 5 "Massa esparguete" Alimentar  105  80 40 1
+      , Produto 6 "Resma papel A4"   Papelaria  450   8 25 3
+      , Produto 7 "Lixivia 1L"       Limpeza    120   4 12 2
       ]
   , fornecedores =
       [ Fornecedor 1 "Alimentar Norte, Lda" "alimentar@norte.pt"

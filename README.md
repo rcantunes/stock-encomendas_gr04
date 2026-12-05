@@ -1,45 +1,43 @@
 # Gestão de Stock e Encomendas
 
-Projeto semestral de Programação Funcional (Haskell). 
+Projeto semestral de Programação Funcional (Haskell) — Grupo GR04.
 
 ## Descrição
 
 Sistema que gere o inventário de um armazém e as encomendas de reposição a
 fornecedores: sabe que produtos estão abaixo do stock mínimo, quanto falta
-pedir, quanto custa uma encomenda e atualiza o stock quando uma encomenda é
-recebida.
+pedir a cada fornecedor, quanto custa, e atualiza o stock quando uma
+encomenda é recebida.
 
 **Utilizadores:** responsável de armazém / compras de uma pequena empresa.
 
-## Estado: Fase 1 — Modelação e núcleo funcional
+## Estado do projeto
 
-Implementado:
+| Fase | Estado | Conteúdo |
+|------|--------|----------|
+| 1 | feita (tag `fase1`) | Modelo de dados, funções recursivas, testes, README |
+| 2 | **feita (tag `fase2`)** | HOF (map/filter/fold), composição, `Maybe`/`Either`, validação, relatórios, estatísticas |
+| 3 | por fazer | Leitura/escrita de ficheiros, parsing, menu, relatório final |
 
-- Modelo de domínio (`Model.hs`): `Produto`, `Fornecedor`, `Encomenda`,
-  `Linha`, `EstadoEncomenda`, `Categoria`, `Armazem`.
-- Núcleo funcional puro (`Domain.hs`), com pattern matching, guards e recursão:
-  pesquisa, valor de stock, produtos abaixo do mínimo, quantidade a solicitar,
-  total de encomendas, receber/cancelar encomendas.
-- Dados de demonstração (`DadosTeste.hs`).
-- Testes (`test/Spec.hs`, 30 casos, sem dependências externas).
+## Funcionalidades (Fase 2)
 
-Previsto para as fases seguintes:
-
-| Fase | Evolução |
-|------|----------|
-| 2 | Refatorar com `map`/`filter`/`foldr`, composição, estatísticas e rankings, validação com `Either`, mais testes |
-| 3 | Leitura/escrita de ficheiros, parsing e validação, menu em terminal, relatórios, relatório final |
+- Pesquisa de produtos, fornecedores e encomendas (`Maybe`).
+- Valor do stock, produtos abaixo do mínimo, valor por categoria, ranking dos produtos de maior valor.
+- **Relatório de reposição por fornecedor**: o que pedir, quanto custa, já descontando encomendas pendentes.
+- Criar, receber e cancelar encomendas, com erros explícitos (`Either Erro`).
+- **Validação de quantidades**: zero, negativas, produto inexistente, encomenda vazia, produto de outro fornecedor.
 
 ## Requisitos
 
-- GHC (≥ 9.0) e Cabal (≥ 3.0). Não são necessárias bibliotecas além da `base`.
+- GHC (≥ 9.0) e Cabal (≥ 3.0). Só é usada a biblioteca `base`.
 
 ## Compilar e executar
 
 ```bash
 cabal build
 cabal run stock-encomendas     # demonstração
-cabal test                     # testes
+cabal test                     # 80 testes
+cabal repl                     # experimentar funções no GHCi
 ```
 
 Sem Cabal:
@@ -58,23 +56,35 @@ ghc -isrc -outputdir build -o spec test/Spec.hs && ./spec
 ├── cabal.project
 ├── stock-encomendas.cabal
 ├── src/
-│   ├── Model.hs        tipos do domínio
-│   ├── Domain.hs       lógica pura (recursão, pattern matching)
+│   ├── Model.hs        tipos do domínio (Produto, Encomenda, Linha, Erro, ...)
+│   ├── Domain.hs       lógica pura: pesquisa, agregados, validação, estado
+│   ├── Reports.hs      relatórios e estatísticas (puros)
 │   └── DadosTeste.hs   dados de demonstração
 ├── app/Main.hs         demonstração (único módulo com IO)
 ├── test/Spec.hs        testes
 ├── data/               ficheiros de dados (Fase 3)
-└── docs/               relatório (Fase 3)
+└── docs/
+    └── PERGUNTAS_DEFESA.md   respostas às perguntas prováveis
 ```
 
 ## Decisões de modelação
 
-- Preços em **cêntimos** (`Int`) para evitar erros de vírgula flutuante.
-- Estado do armazém como um valor imutável (`Armazem`); cada operação devolve
-  um novo `Armazem`.
-- `Maybe` para ausência (pesquisas, total com produto inexistente) e `Either String`
-  para operações que podem falhar com motivo (receber/cancelar, ajustar stock).
-- Todo o `IO` está confinado a `app/Main.hs`.
+- Preços em **cêntimos** (`Int`), para evitar erros de vírgula flutuante.
+- Estado do armazém como valor imutável (`Armazem`): cada operação devolve um novo `Armazem`.
+- Uma `Encomenda` tem uma lista de `Linha`; cada `Linha` guarda o **id** de um produto e a quantidade.
+- `Maybe` para ausência (pesquisas); `Either Erro` quando o motivo da falha interessa.
+- Tipo `Erro` próprio (em vez de `String`), o que permite testar o erro exato.
+- Todo o `IO` está em `app/Main.hs`; `Domain` e `Reports` são puros.
+
+## Evolução
+
+### Fase 1 → Fase 2
+
+- Funções recursivas explícitas refatoradas para pipelines com `map`, `filter`, folds e composição.
+- `Either String` substituído por `Either Erro`.
+- Novo: validação (`validarQuantidade`, `validarLinha`, `validarLinhas`), `criarEncomenda`,
+  `Reports.hs` (reposição por fornecedor, valor por categoria, ranking).
+- Mais dados de teste e 80 testes (eram 30), incluindo quantidades inválidas.
 
 ## Grupo
 

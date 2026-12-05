@@ -9,6 +9,7 @@ module Model
   , Linha(..)
   , Encomenda(..)
   , Armazem(..)
+  , Erro(..)
   ) where
 
 type ProdutoId    = Int
@@ -68,3 +69,16 @@ data Armazem = Armazem
   , fornecedores :: [Fornecedor]
   , encomendas   :: [Encomenda]
   } deriving (Show, Eq)
+
+-- | Erros de domínio. Usados no lado Left de um Either.
+-- Ter um tipo próprio (em vez de String) permite testar o erro exato.
+data Erro
+  = ProdutoInexistente ProdutoId
+  | FornecedorInexistente FornecedorId
+  | EncomendaInexistente EncomendaId
+  | EncomendaNaoPendente EncomendaId
+  | StockInsuficiente ProdutoId
+  | QuantidadeInvalida ProdutoId Int
+  | EncomendaVazia
+  | ProdutoDeOutroFornecedor ProdutoId FornecedorId
+  deriving (Show, Eq)
